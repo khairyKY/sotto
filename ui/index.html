@@ -646,9 +646,45 @@
 
               <div class="section-label">App</div>
               <div class="card-raised settings-card">
-                <div class="settings-row bare">
+                <div class="settings-row bare stack">
                   <div class="row-label">
                     <div class="label">Theme</div>
+                  </div>
+                  <div class="theme-swatches" id="theme-family" role="group" aria-label="Theme">
+                    <button type="button" class="theme-swatch" data-family="marshmallow" aria-pressed="true">
+                      <span class="swatch-preview" aria-hidden="true">
+                        <span class="swatch-half swatch-day"><span class="swatch-dot"></span></span>
+                        <span class="swatch-half swatch-night"><span class="swatch-dot"></span></span>
+                      </span>
+                      <span class="swatch-name">Marshmallow</span>
+                    </button>
+                    <button type="button" class="theme-swatch" data-family="norse" aria-pressed="false">
+                      <span class="swatch-preview" aria-hidden="true">
+                        <span class="swatch-half swatch-day"><span class="swatch-dot"></span></span>
+                        <span class="swatch-half swatch-night"><span class="swatch-dot"></span></span>
+                      </span>
+                      <span class="swatch-name">Norse</span>
+                    </button>
+                    <button type="button" class="theme-swatch" data-family="bestiary" aria-pressed="false">
+                      <span class="swatch-preview" aria-hidden="true">
+                        <span class="swatch-half swatch-day"><span class="swatch-dot"></span></span>
+                        <span class="swatch-half swatch-night"><span class="swatch-dot"></span></span>
+                      </span>
+                      <span class="swatch-name">Bestiary</span>
+                    </button>
+                    <button type="button" class="theme-swatch" data-family="forge" aria-pressed="false">
+                      <span class="swatch-preview" aria-hidden="true">
+                        <span class="swatch-half swatch-day"><span class="swatch-dot"></span></span>
+                        <span class="swatch-half swatch-night"><span class="swatch-dot"></span></span>
+                      </span>
+                      <span class="swatch-name">Forge</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <div class="settings-row bare">
+                  <div class="row-label">
+                    <div class="label">Appearance</div>
                     <div class="sub">System matches Windows</div>
                   </div>
                   <div class="segmented" id="theme" data-value="system">
@@ -940,6 +976,7 @@
       </div>
     </div>
 
+    <script src="./themes.js"></script>
     <script src="./diff.js"></script>
     <script src="./calibrate.js"></script>
     <script src="./index.js"></script>

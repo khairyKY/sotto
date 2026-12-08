@@ -67,7 +67,7 @@ These features are new and were tested with unit tests and in the UI preview rat
 
 ## 🎨 Visual Identity & State Signaling
 
-Sotto uses the **Marshmallow** design language — a soft cream/lilac palette, Newsreader + Hanken Grotesk type, and a calm neumorphic surface treatment. The overlay is a small pill that reports state by **color and motion**, so you can read it peripherally without reading text:
+Sotto uses the **Marshmallow** design language — a soft cream/lilac palette, Newsreader + Hanken Grotesk type, and a calm neumorphic surface treatment. Pick a theme family in **Settings → App → Theme**: **Marshmallow** (the default), **Norse** (sea-mist stone by day, midnight sky by night), **Bestiary** (aged parchment by day, candlelight by night) or **Forge** (ash stone by day, ember-lit charcoal by night). Each one has a day and a night palette, and **Appearance** (Light, Dark or System) picks which one shows. The overlay is a small pill that reports state by **color and motion**, so you can read it peripherally without reading text:
 
 <p align="center">
   <img src="./docs/images/screenshots/pill-states-light.gif" width="49%" alt="The Sotto overlay pill animating through listening, transcribing, polishing, and done — light theme" />

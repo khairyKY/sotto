@@ -21,6 +21,8 @@ const mock = {
   activation: "hold",
   polish: "ai",
   threshold: 18,
+  theme: "system",
+  themeFamily: "marshmallow",
   launchLogin: true,
   startHidden: true,
   dictionary: [
@@ -103,6 +105,8 @@ async function invoke(cmd, args) {
   if (hasTauri) return T.core.invoke(cmd, args);
   console.log("[mock invoke]", cmd, args || "");
   if (cmd === "set_asr_model") { mock.models.forEach(m => { m.selected = m.id === args.model; }); mockLoad(args.model); }
+  if (cmd === "set_theme") mock.theme = args.theme;
+  if (cmd === "set_theme_family") mock.themeFamily = args.family;
   if (cmd === "download_assets") mockDownload();
   if (cmd === "set_transforms") mock.transforms = args.transforms;
   if (cmd === "set_lab_flag") {
@@ -2188,20 +2192,22 @@ function formatTime(date) {
   return `${hours}:${minutes} ${ampm}`;
 }
 
-function applyTheme(theme) {
-  if (theme === "system") {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
-  } else {
-    document.documentElement.dataset.theme = theme;
-  }
+let themeMode = opened.theme || "system";
+let themeFamily = opened.family || "marshmallow";
+if (opened.theme || opened.family) sottoApplyTheme(themeMode, themeFamily); // before the first paint
+
+function selectThemeFamily(family) {
+  const group = $("theme-family");
+  if (!group) return;
+  group.dataset.value = family;
+  group.querySelectorAll(".theme-swatch").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.family === family));
+  });
 }
-if (opened.theme) applyTheme(opened.theme); // before the first paint
 
 // ── boot ──
 async function boot() {
   const s = await getSettings();
-  if (s.theme) document.documentElement.dataset.theme = s.theme;
   populateHotkeyPicker(s.hotkey_options || s.hotkeyOptions || [], s.hotkey);
   setKeycap(s.hotkey);
 
@@ -2209,14 +2215,18 @@ async function boot() {
   loadHome();
   renderTakeAlert(s.takeInfo || s.take_info || null);
 
-  // Theme
-  const initTheme = s.theme || "system";
-  applyTheme(initTheme);
-  if (hasTauri && T.event) T.event.emit("theme-changed", initTheme);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    const t = $("theme")?.dataset.value || "system";
-    if (t === "system") { applyTheme("system"); if (hasTauri && T.event) T.event.emit("theme-changed", "system"); }
-  });
+  // Theme & Appearance
+  themeMode = s.theme || "system";
+  themeFamily = s.themeFamily || "marshmallow";
+  sottoApplyTheme(themeMode, themeFamily);
+  if (hasTauri && T.event) T.event.emit("theme-changed", { mode: themeMode, family: themeFamily });
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (themeMode === "system" && hasTauri && T.event) {
+        T.event.emit("theme-changed", { mode: themeMode, family: themeFamily });
+      }
+    });
+  }
 
   // Warning cards dismiss wiring
   if (localStorage.getItem("dict-warn-closed") === "true") {
@@ -2240,9 +2250,10 @@ async function boot() {
   setActivationCopy(s.activation);
   selectSegment($("polish"), s.polish);
   if ($("quote-style")) selectSegment($("quote-style"), s.quoteStyle || "straight");
-  // Settings > App > Theme. Guarded: an unguarded null here once killed the
+  // Settings > App > Theme & Appearance. Guarded: an unguarded null here once killed the
   // whole rest of boot() — settings, dictionary, snippets, history — in one TypeError.
-  if ($("theme")) selectSegment($("theme"), s.theme || "system");
+  if ($("theme")) selectSegment($("theme"), themeMode);
+  selectThemeFamily(themeFamily);
   setThresholdUI(s.threshold);
   initToneUI(s);
   autoSend.apps = [...(s.autoSend || [])];
@@ -2374,10 +2385,24 @@ async function boot() {
   if ($("quote-style")) initSegmented($("quote-style"), (v) => invoke("set_quote_style", { style: v }));
   initSegmented($("polish"), (v) => { invoke("set_polish", { mode: v }); updateToneDisabled(v); });
   if ($("theme")) initSegmented($("theme"), (v) => {
-    applyTheme(v);
+    themeMode = v;
+    sottoApplyTheme(themeMode, themeFamily);
     invoke("set_theme", { theme: v });
-    if (hasTauri && T.event) T.event.emit("theme-changed", v);
+    if (hasTauri && T.event) T.event.emit("theme-changed", { mode: themeMode, family: themeFamily });
   });
+  if ($("theme-family")) {
+    $("theme-family").querySelectorAll(".theme-swatch").forEach((btn) => {
+      btn.onclick = () => {
+        const fam = btn.dataset.family;
+        if (!fam || fam === themeFamily) return;
+        themeFamily = fam;
+        selectThemeFamily(themeFamily);
+        sottoApplyTheme(themeMode, themeFamily);
+        invoke("set_theme_family", { family: fam });
+        if (hasTauri && T.event) T.event.emit("theme-changed", { mode: themeMode, family: themeFamily });
+      };
+    });
+  }
   initSwitch($("launch-login"), (on) => invoke("set_launch_login", { enabled: on }));
   initSwitch($("start-hidden"), (on) => invoke("set_start_hidden", { enabled: on }));
 

@@ -375,6 +375,7 @@ struct SettingsPayload {
     models: Vec<ModelDto>,
     hotkey_options: Vec<HotkeyOption>,
     theme: String,
+    theme_family: String,
     /// Configured pill anchor — drives the Settings 3×3 picker's selected tile.
     overlay_position: String,
     /// "Always show the pill" opt-in — drives the Settings toggle switch.
@@ -553,6 +554,7 @@ fn get_settings(state: tauri::State<'_, AppState>) -> SettingsPayload {
             },
         ],
         theme: cfg.theme.clone(),
+        theme_family: config::normalize_theme_family(&cfg.theme_family).to_string(),
         overlay_position: c.overlay_position.lock().unwrap().clone(),
         overlay_always_visible: c.overlay_always_visible.load(Ordering::Relaxed),
         microphone: c.microphone.lock().unwrap().clone().unwrap_or_default(),
@@ -893,6 +895,13 @@ fn set_theme(theme: String, state: tauri::State<'_, AppState>) {
     cfg.theme = theme;
     let _ = cfg.save();
 }
+#[tauri::command]
+fn set_theme_family(family: String, state: tauri::State<'_, AppState>) {
+    if !config::THEME_FAMILIES.contains(&family.as_str()) { return; }
+    let mut cfg = state.cfg.lock().unwrap();
+    cfg.theme_family = family;
+    let _ = cfg.save();
+}
 
 /// Change the pill's screen anchor (N1). Persists + repositions immediately —
 /// the window may currently be hidden, in which case this just pre-positions
@@ -953,12 +962,20 @@ struct OverlaySettingsDto {
     /// floating ~60px off the screen edge it's supposed to be tucked against.
     /// The canvas anchors the pill itself; it needs to know which edge.
     position: String,
+    theme: String,
+    theme_family: String,
 }
 #[tauri::command]
 fn get_overlay_settings(state: tauri::State<'_, AppState>) -> OverlaySettingsDto {
+    let (theme, theme_family) = {
+        let cfg = state.cfg.lock().unwrap();
+        (cfg.theme.clone(), config::normalize_theme_family(&cfg.theme_family).to_string())
+    };
     OverlaySettingsDto {
         always_visible: state.controls.overlay_always_visible.load(Ordering::Relaxed),
         position: state.controls.overlay_position.lock().unwrap().clone(),
+        theme,
+        theme_family,
     }
 }
 
@@ -1289,7 +1306,7 @@ fn main() -> anyhow::Result<()> {
         .manage(state)
         .invoke_handler(tauri::generate_handler![
             get_settings, set_hotkey, set_activation, set_polish, set_threshold,
-            set_dictionary, set_tone, set_app_tones, set_auto_send, set_code_editors, set_transforms, set_lab_flag, set_launch_login, set_start_hidden, set_theme, copy_text,
+            set_dictionary, set_tone, set_app_tones, set_auto_send, set_code_editors, set_transforms, set_lab_flag, set_launch_login, set_start_hidden, set_theme, set_theme_family, copy_text,
             set_overlay_position, set_overlay_always_visible, get_overlay_settings, start_dictation, stop_dictation, set_lecture, mark_overlay_idle,
             set_asr_model, set_asr_language,
             open_url, check_update, install_update, retry_last, cancel_dictation, dismiss_take,

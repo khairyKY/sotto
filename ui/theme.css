@@ -1,7 +1,9 @@
-/* Marshmallow design tokens — palette + neumorphic recipes for both themes. */
+/* Sotto design tokens — palette + neumorphic recipes for all theme families. */
 
 :root {
-  /* ── Light palette ── */
+  color-scheme: light;
+
+  /* ── Marshmallow Light palette ── */
   --mm-window: #DED5C7;
   --mm-base: #E6DFD4;
   --mm-surface: #F0E9DF;
@@ -56,10 +58,27 @@
   --mm-raised-xs: 2px 2px 4px rgba(196, 183, 165, 0.40), -2px -2px 4px rgba(255, 254, 250, 0.55);
   --mm-fg: #F0E9DF;
   --mm-bg: #E6DFD4;
+
+  /* Modals, controls, tray menu & overlay */
+  --mm-scrim: rgba(30, 26, 36, 0.55);
+  --mm-modal-shadow: 0 20px 44px rgba(150, 128, 104, 0.24);
+  --mm-settings-shadow: 0 24px 60px rgba(30, 22, 40, 0.34), 0 6px 16px rgba(30, 22, 40, 0.2);
+  --mm-slider-shadow: 0 1px 3px rgba(150, 128, 104, 0.4);
+  --mm-menu-bg: #F4EEE4;
+  --mm-menu-border: rgba(150, 128, 104, 0.30);
+  --mm-menu-shadow: 0 2px 6px rgba(90, 74, 58, 0.18);
+  --mm-gold: #E8C78A;
+  --mm-rose: #C88A94;
+  --mm-orb-1: #D6C8F0;
+  --mm-orb-2: #B7A1E4;
+  --mm-orb-3: #8E74D0;
 }
+
 :root[data-theme="dark"],
 :root.dark {
-  /* ── Dark palette ── */
+  color-scheme: dark;
+
+  /* ── Marshmallow Dark palette ── */
   --mm-window: #1E1A24;
   --mm-base: #241F2A;
   --mm-surface: #2C2634;
@@ -104,9 +123,26 @@
   --mm-raised-xs: 2px 2px 4px rgba(0, 0, 0, 0.5), -2px -2px 4px rgba(255, 255, 255, 0.04);
   --mm-fg: #2C2634;
   --mm-bg: #241F2A;
+
+  /* Modals, controls, tray menu & overlay */
+  --mm-scrim: rgba(14, 11, 20, 0.62);
+  --mm-modal-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+  --mm-settings-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --mm-slider-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --mm-menu-bg: #2C2634;
+  --mm-menu-border: rgba(255, 255, 255, 0.13);
+  --mm-menu-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --mm-gold: #F0D9A4;
+  --mm-rose: #7A5060;
+  --mm-orb-1: #EDE4FB;
+  --mm-orb-2: #D6C8F0;
+  --mm-orb-3: #C9B8EE;
 }
+
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(.light) {
+  :root:not([data-theme]):not(.light) {
+    color-scheme: dark;
+
     --mm-window: #1E1A24;
     --mm-base: #241F2A;
     --mm-surface: #2C2634;
@@ -135,6 +171,11 @@
     --mm-thumb: #EFE9F1;
     --mm-plum-ink: #E6DAF7;
     --mm-plum-muted: #B7ADBE;
+    --mm-cal-0: #241F2A;
+    --mm-cal-1: #3A3340;
+    --mm-cal-2: #5C4E86;
+    --mm-cal-3: #8E74D0;
+    --mm-cal-4: #C9B8EE;
     --mm-raised: 5px 5px 11px rgba(0, 0, 0, 0.5), -5px -5px 11px rgba(255, 255, 255, 0.035);
     --mm-raised-sm: 4px 4px 10px rgba(0, 0, 0, 0.5), -4px -4px 10px rgba(255, 255, 255, 0.035);
     --mm-inset: inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -3px -3px 7px rgba(255, 255, 255, 0.035);
@@ -143,5 +184,449 @@
     --mm-raised-xs: 2px 2px 4px rgba(0, 0, 0, 0.5), -2px -2px 4px rgba(255, 255, 255, 0.04);
     --mm-fg: #2C2634;
     --mm-bg: #241F2A;
+    --mm-scrim: rgba(14, 11, 20, 0.62);
+    --mm-modal-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    --mm-settings-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 6px 16px rgba(0, 0, 0, 0.4);
+    --mm-slider-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    --mm-menu-bg: #2C2634;
+    --mm-menu-border: rgba(255, 255, 255, 0.13);
+    --mm-menu-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    --mm-gold: #F0D9A4;
+    --mm-rose: #7A5060;
+    --mm-orb-1: #EDE4FB;
+    --mm-orb-2: #D6C8F0;
+    --mm-orb-3: #C9B8EE;
   }
+}
+
+/* ── Norse: Night Flight ── */
+:root[data-theme="night-flight"] {
+  color-scheme: dark;
+
+  /* ── Surfaces & sky ── */
+  --mm-window: #0D131D;
+  --mm-base: #121926;
+  --mm-surface: #192233;
+  --mm-tint: #223047;
+  --mm-fg: #192233;
+  --mm-bg: #121926;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #7CD4FF;
+  --mm-accent: #5CC8FF;
+  --mm-on-accent: #0D1520;
+  --mm-blush: #4A2B38;
+  --mm-coral: #F2A4B4;
+  --mm-status-green: #5FB896;
+  --mm-success-ink: #7ED4B2;
+  --mm-warn: #E0B46C;
+  --mm-warn-ink: #EAC482;
+
+  /* ── Ink & text ── */
+  --mm-ink: #EDF3FA;
+  --mm-text: #C9D5E6;
+  --mm-text-secondary: #97A7BD;
+  --mm-row-text: #C9D5E6;
+  --mm-muted: #8A9BB3;
+  --mm-muted-2: #76879F;
+  --mm-muted-3: #8798B0;
+  --mm-header: #76879F;
+  --mm-plum-ink: #DDF1FF;
+  --mm-plum-muted: #9EB8D4;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(180, 208, 245, 0.07);
+  --mm-border: rgba(180, 208, 245, 0.08);
+  --mm-gauge-bg: #0F1622;
+  --mm-knob: #6F819A;
+  --mm-thumb: #EDF3FA;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #121926;
+  --mm-cal-1: #1E2E45;
+  --mm-cal-2: #27507A;
+  --mm-cal-3: #3A89BF;
+  --mm-cal-4: #5CC8FF;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(4, 8, 15, 0.62), -5px -5px 11px rgba(170, 205, 255, 0.045);
+  --mm-raised-sm: 4px 4px 10px rgba(4, 8, 15, 0.60), -4px -4px 10px rgba(170, 205, 255, 0.045);
+  --mm-inset: inset 3px 3px 7px rgba(4, 8, 15, 0.60), inset -3px -3px 7px rgba(170, 205, 255, 0.04);
+  --mm-inset-sm: inset 2px 2px 4px rgba(4, 8, 15, 0.58), inset -2px -2px 4px rgba(92, 200, 255, 0.08);
+  --mm-inset-xs: inset 2px 2px 4px rgba(4, 8, 15, 0.58), inset -2px -2px 4px rgba(170, 205, 255, 0.035);
+  --mm-raised-xs: 2px 2px 4px rgba(4, 8, 15, 0.60), -2px -2px 4px rgba(170, 205, 255, 0.05);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(5, 9, 16, 0.64);
+  --mm-modal-shadow: 0 20px 44px rgba(4, 8, 15, 0.60);
+  --mm-settings-shadow: 0 24px 60px rgba(4, 8, 15, 0.72), 0 6px 16px rgba(4, 8, 15, 0.48);
+  --mm-slider-shadow: 0 1px 3px rgba(4, 8, 15, 0.60);
+  --mm-menu-bg: #192233;
+  --mm-menu-border: rgba(180, 208, 245, 0.14);
+  --mm-menu-shadow: 0 2px 6px rgba(4, 8, 15, 0.55);
+  --mm-gold: #EAD196;
+  --mm-rose: #8F4F5E;
+  --mm-orb-1: #D6F2FF;
+  --mm-orb-2: #9ADFFF;
+  --mm-orb-3: #5CC8FF;
+}
+
+/* ── Norse: Fjord Morning ── */
+:root[data-theme="fjord-morning"] {
+  color-scheme: light;
+
+  /* ── Surfaces & mist ── */
+  --mm-window: #CFD8D7;
+  --mm-base: #DAE2E0;
+  --mm-surface: #E7EDEB;
+  --mm-tint: #D8E7E1;
+  --mm-fg: #E7EDEB;
+  --mm-bg: #DAE2E0;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #23594B;
+  --mm-accent: #2E6F5E;
+  --mm-on-accent: #F4F8F6;
+  --mm-blush: #EBD0CD;
+  --mm-coral: #9E4A4B;
+  --mm-status-green: #4B9B7E;
+  --mm-success-ink: #266B54;
+  --mm-warn: #B98A54;
+  --mm-warn-ink: #8C5E2B;
+
+  /* ── Ink & text ── */
+  --mm-ink: #1D2B2A;
+  --mm-text: #2C3B39;
+  --mm-text-secondary: #54625F;
+  --mm-row-text: #3B4B48;
+  --mm-muted: #58635D;
+  --mm-muted-2: #6A746E;
+  --mm-muted-3: #636E68;
+  --mm-header: #58635D;
+  --mm-plum-ink: #1E4D40;
+  --mm-plum-muted: #44685E;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(74, 96, 92, 0.13);
+  --mm-border: rgba(74, 96, 92, 0.14);
+  --mm-gauge-bg: #C9D3D0;
+  --mm-knob: #F1F5F3;
+  --mm-thumb: #FFFFFF;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #DAE2E0;
+  --mm-cal-1: #C3DDD4;
+  --mm-cal-2: #8FBFAF;
+  --mm-cal-3: #599886;
+  --mm-cal-4: #2E6F5E;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(132, 150, 146, 0.34), -5px -5px 11px rgba(250, 253, 252, 0.72);
+  --mm-raised-sm: 4px 4px 10px rgba(132, 150, 146, 0.38), -4px -4px 10px rgba(250, 253, 252, 0.75);
+  --mm-inset: inset 3px 3px 7px rgba(132, 150, 146, 0.32), inset -3px -3px 7px rgba(250, 253, 252, 0.68);
+  --mm-inset-sm: inset 2px 2px 4px rgba(96, 134, 122, 0.28), inset -2px -2px 4px rgba(250, 253, 252, 0.70);
+  --mm-inset-xs: inset 2px 2px 4px rgba(132, 150, 146, 0.34), inset -2px -2px 4px rgba(250, 253, 252, 0.66);
+  --mm-raised-xs: 2px 2px 4px rgba(132, 150, 146, 0.38), -2px -2px 4px rgba(250, 253, 252, 0.72);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(20, 32, 30, 0.48);
+  --mm-modal-shadow: 0 20px 44px rgba(74, 96, 92, 0.24);
+  --mm-settings-shadow: 0 24px 60px rgba(24, 38, 36, 0.30), 0 6px 16px rgba(24, 38, 36, 0.18);
+  --mm-slider-shadow: 0 1px 3px rgba(74, 96, 92, 0.38);
+  --mm-menu-bg: #EDF2F0;
+  --mm-menu-border: rgba(74, 96, 92, 0.28);
+  --mm-menu-shadow: 0 2px 6px rgba(56, 76, 72, 0.18);
+  --mm-gold: #D8B46E;
+  --mm-rose: #B87274;
+  --mm-orb-1: #A5D6C7;
+  --mm-orb-2: #62A693;
+  --mm-orb-3: #2E6F5E;
+}
+
+/* ── Bestiary: Bestiary Day ── */
+:root[data-theme="bestiary-day"] {
+  color-scheme: light;
+
+  /* ── Surfaces & parchment ── */
+  --mm-window: #DFD2BA;
+  --mm-base: #E9DEC9;
+  --mm-surface: #F3EAD9;
+  --mm-tint: #EFE0D8;
+  --mm-fg: #F3EAD9;
+  --mm-bg: #E9DEC9;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #73201F;
+  --mm-accent: #8C2D2B;
+  --mm-on-accent: #FBF5EC;
+  --mm-blush: #EBCBC7;
+  --mm-coral: #8E2C52;
+  --mm-status-green: #4D8A7B;
+  --mm-success-ink: #2B685B;
+  --mm-warn: #C28D38;
+  --mm-warn-ink: #8A5B14;
+
+  /* ── Ink & text ── */
+  --mm-ink: #261D15;
+  --mm-text: #382B20;
+  --mm-text-secondary: #594837;
+  --mm-row-text: #463729;
+  --mm-muted: #6B5844;
+  --mm-muted-2: #7B6955;
+  --mm-muted-3: #705E4A;
+  --mm-header: #6B5844;
+  --mm-plum-ink: #5C1E1D;
+  --mm-plum-muted: #6E4B45;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(98, 72, 46, 0.14);
+  --mm-border: rgba(98, 72, 46, 0.15);
+  --mm-gauge-bg: #DCD0B8;
+  --mm-knob: #FAF4E8;
+  --mm-thumb: #FFFDF8;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #E9DEC9;
+  --mm-cal-1: #E3C9BA;
+  --mm-cal-2: #D29E8E;
+  --mm-cal-3: #B46359;
+  --mm-cal-4: #8C2D2B;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(154, 128, 96, 0.36), -5px -5px 11px rgba(255, 250, 238, 0.68);
+  --mm-raised-sm: 4px 4px 10px rgba(154, 128, 96, 0.40), -4px -4px 10px rgba(255, 250, 238, 0.72);
+  --mm-inset: inset 3px 3px 7px rgba(154, 128, 96, 0.34), inset -3px -3px 7px rgba(255, 250, 238, 0.64);
+  --mm-inset-sm: inset 2px 2px 4px rgba(158, 114, 102, 0.30), inset -2px -2px 4px rgba(255, 250, 238, 0.66);
+  --mm-inset-xs: inset 2px 2px 4px rgba(154, 128, 96, 0.36), inset -2px -2px 4px rgba(255, 250, 238, 0.62);
+  --mm-raised-xs: 2px 2px 4px rgba(154, 128, 96, 0.40), -2px -2px 4px rgba(255, 250, 238, 0.68);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(34, 24, 16, 0.50);
+  --mm-modal-shadow: 0 20px 44px rgba(112, 86, 56, 0.26);
+  --mm-settings-shadow: 0 24px 60px rgba(38, 26, 16, 0.32), 0 6px 16px rgba(38, 26, 16, 0.18);
+  --mm-slider-shadow: 0 1px 3px rgba(112, 86, 56, 0.40);
+  --mm-menu-bg: #F6EFE0;
+  --mm-menu-border: rgba(98, 72, 46, 0.28);
+  --mm-menu-shadow: 0 2px 6px rgba(82, 60, 38, 0.18);
+  --mm-gold: #DDB15A;
+  --mm-rose: #B0647E;
+  --mm-orb-1: #E3A5A0;
+  --mm-orb-2: #BC6561;
+  --mm-orb-3: #8C2D2B;
+}
+
+/* ── Bestiary: Bestiary Night ── */
+:root[data-theme="bestiary-night"] {
+  color-scheme: dark;
+
+  /* ── Surfaces & leather ── */
+  --mm-window: #16110C;
+  --mm-base: #1E1711;
+  --mm-surface: #281F17;
+  --mm-tint: #352A1E;
+  --mm-fg: #281F17;
+  --mm-bg: #1E1711;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #F0C978;
+  --mm-accent: #E5B85C;
+  --mm-on-accent: #1A130D;
+  --mm-blush: #4C2627;
+  --mm-coral: #E89292;
+  --mm-status-green: #5CA492;
+  --mm-success-ink: #7EC7B5;
+  --mm-warn: #D8844E;
+  --mm-warn-ink: #E89B66;
+
+  /* ── Ink & text ── */
+  --mm-ink: #F4EAD8;
+  --mm-text: #D9CCB6;
+  --mm-text-secondary: #AD9C86;
+  --mm-row-text: #D9CCB6;
+  --mm-muted: #A3927B;
+  --mm-muted-2: #8A7B67;
+  --mm-muted-3: #998973;
+  --mm-header: #988770;
+  --mm-plum-ink: #F8E4B8;
+  --mm-plum-muted: #C4B399;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(244, 224, 186, 0.075);
+  --mm-border: rgba(244, 224, 186, 0.08);
+  --mm-gauge-bg: #18120D;
+  --mm-knob: #7D6E5B;
+  --mm-thumb: #F4EAD8;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #1E1711;
+  --mm-cal-1: #372A1B;
+  --mm-cal-2: #664D28;
+  --mm-cal-3: #A67E3B;
+  --mm-cal-4: #E5B85C;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(8, 5, 2, 0.64), -5px -5px 11px rgba(248, 222, 174, 0.042);
+  --mm-raised-sm: 4px 4px 10px rgba(8, 5, 2, 0.62), -4px -4px 10px rgba(248, 222, 174, 0.042);
+  --mm-inset: inset 3px 3px 7px rgba(8, 5, 2, 0.62), inset -3px -3px 7px rgba(248, 222, 174, 0.036);
+  --mm-inset-sm: inset 2px 2px 4px rgba(8, 5, 2, 0.60), inset -2px -2px 4px rgba(229, 184, 92, 0.085);
+  --mm-inset-xs: inset 2px 2px 4px rgba(8, 5, 2, 0.60), inset -2px -2px 4px rgba(248, 222, 174, 0.032);
+  --mm-raised-xs: 2px 2px 4px rgba(8, 5, 2, 0.62), -2px -2px 4px rgba(248, 222, 174, 0.048);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(10, 7, 4, 0.64);
+  --mm-modal-shadow: 0 20px 44px rgba(8, 5, 2, 0.62);
+  --mm-settings-shadow: 0 24px 60px rgba(8, 5, 2, 0.72), 0 6px 16px rgba(8, 5, 2, 0.48);
+  --mm-slider-shadow: 0 1px 3px rgba(8, 5, 2, 0.62);
+  --mm-menu-bg: #281F17;
+  --mm-menu-border: rgba(244, 224, 186, 0.14);
+  --mm-menu-shadow: 0 2px 6px rgba(8, 5, 2, 0.55);
+  --mm-gold: #F4D88E;
+  --mm-rose: #8E4B4D;
+  --mm-orb-1: #FBE9BE;
+  --mm-orb-2: #F0CF86;
+  --mm-orb-3: #E5B85C;
+}
+
+/* ── Forge: Forge Day ── */
+:root[data-theme="forge-day"] {
+  color-scheme: light;
+
+  /* ── Surfaces & stone ── */
+  --mm-window: #D4CFC9;
+  --mm-base: #DFDBD5;
+  --mm-surface: #ECE8E3;
+  --mm-tint: #EFE1D6;
+  --mm-fg: #ECE8E3;
+  --mm-bg: #DFDBD5;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #9E3E10;
+  --mm-accent: #B84B14;
+  --mm-on-accent: #FFFBF7;
+  --mm-blush: #ECD0D2;
+  --mm-coral: #A6384B;
+  --mm-status-green: #528C63;
+  --mm-success-ink: #2E6B42;
+  --mm-warn: #C79A3B;
+  --mm-warn-ink: #7D560E;
+
+  /* ── Ink & text ── */
+  --mm-ink: #211D1A;
+  --mm-text: #332E2A;
+  --mm-text-secondary: #544E48;
+  --mm-row-text: #443E39;
+  --mm-muted: #625B54;
+  --mm-muted-2: #756E66;
+  --mm-muted-3: #6B645C;
+  --mm-header: #625B54;
+  --mm-plum-ink: #6E2C0E;
+  --mm-plum-muted: #7A5645;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(92, 82, 72, 0.13);
+  --mm-border: rgba(92, 82, 72, 0.14);
+  --mm-gauge-bg: #D0CBC4;
+  --mm-knob: #F5F2EE;
+  --mm-thumb: #FFFFFF;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #DFDBD5;
+  --mm-cal-1: #E6CFC0;
+  --mm-cal-2: #DCA585;
+  --mm-cal-3: #CE7748;
+  --mm-cal-4: #B84B14;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(146, 138, 128, 0.36), -5px -5px 11px rgba(255, 253, 250, 0.72);
+  --mm-raised-sm: 4px 4px 10px rgba(146, 138, 128, 0.40), -4px -4px 10px rgba(255, 253, 250, 0.76);
+  --mm-inset: inset 3px 3px 7px rgba(146, 138, 128, 0.34), inset -3px -3px 7px rgba(255, 253, 250, 0.68);
+  --mm-inset-sm: inset 2px 2px 4px rgba(168, 122, 94, 0.30), inset -2px -2px 4px rgba(255, 253, 250, 0.70);
+  --mm-inset-xs: inset 2px 2px 4px rgba(146, 138, 128, 0.36), inset -2px -2px 4px rgba(255, 253, 250, 0.66);
+  --mm-raised-xs: 2px 2px 4px rgba(146, 138, 128, 0.40), -2px -2px 4px rgba(255, 253, 250, 0.72);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(28, 23, 20, 0.50);
+  --mm-modal-shadow: 0 20px 44px rgba(114, 102, 92, 0.25);
+  --mm-settings-shadow: 0 24px 60px rgba(32, 26, 22, 0.32), 0 6px 16px rgba(32, 26, 22, 0.18);
+  --mm-slider-shadow: 0 1px 3px rgba(114, 102, 92, 0.40);
+  --mm-menu-bg: #F2EEE9;
+  --mm-menu-border: rgba(92, 82, 72, 0.28);
+  --mm-menu-shadow: 0 2px 6px rgba(74, 64, 56, 0.18);
+  --mm-gold: #DFB75A;
+  --mm-rose: #BD6D7B;
+  --mm-orb-1: #F0B693;
+  --mm-orb-2: #D67F4F;
+  --mm-orb-3: #B84B14;
+}
+
+/* ── Forge: Forge (Night) ── */
+:root[data-theme="forge"] {
+  color-scheme: dark;
+
+  /* ── Surfaces & hearth ── */
+  --mm-window: #171311;
+  --mm-base: #1F1A17;
+  --mm-surface: #28221E;
+  --mm-tint: #372B24;
+  --mm-fg: #28221E;
+  --mm-bg: #1F1A17;
+
+  /* ── Accent & semantic ── */
+  --mm-accent-ink: #FFA05C;
+  --mm-accent: #F0833A;
+  --mm-on-accent: #1B1410;
+  --mm-blush: #4E292A;
+  --mm-coral: #F09E9E;
+  --mm-status-green: #6FA37A;
+  --mm-success-ink: #8DC297;
+  --mm-warn: #E6C273;
+  --mm-warn-ink: #F0D088;
+
+  /* ── Ink & text ── */
+  --mm-ink: #F5ECE4;
+  --mm-text: #D8CBC0;
+  --mm-text-secondary: #AA9B8E;
+  --mm-row-text: #D8CBC0;
+  --mm-muted: #A49488;
+  --mm-muted-2: #8B7C70;
+  --mm-muted-3: #9A8A7E;
+  --mm-header: #8B7C70;
+  --mm-plum-ink: #FFE2C6;
+  --mm-plum-muted: #C4B0A0;
+
+  /* ── Chrome & controls ── */
+  --mm-divider: rgba(255, 224, 196, 0.07);
+  --mm-border: rgba(255, 224, 196, 0.075);
+  --mm-gauge-bg: #191512;
+  --mm-knob: #7E7066;
+  --mm-thumb: #F5ECE4;
+
+  /* ── Streak heatmap ramp ── */
+  --mm-cal-0: #1F1A17;
+  --mm-cal-1: #382820;
+  --mm-cal-2: #6B3C22;
+  --mm-cal-3: #B05B28;
+  --mm-cal-4: #F0833A;
+
+  /* ── Neumorphic shadows ── */
+  --mm-raised: 5px 5px 11px rgba(8, 5, 4, 0.62), -5px -5px 11px rgba(255, 220, 190, 0.04);
+  --mm-raised-sm: 4px 4px 10px rgba(8, 5, 4, 0.60), -4px -4px 10px rgba(255, 220, 190, 0.04);
+  --mm-inset: inset 3px 3px 7px rgba(8, 5, 4, 0.60), inset -3px -3px 7px rgba(255, 220, 190, 0.035);
+  --mm-inset-sm: inset 2px 2px 4px rgba(8, 5, 4, 0.58), inset -2px -2px 4px rgba(240, 131, 58, 0.08);
+  --mm-inset-xs: inset 2px 2px 4px rgba(8, 5, 4, 0.58), inset -2px -2px 4px rgba(255, 220, 190, 0.03);
+  --mm-raised-xs: 2px 2px 4px rgba(8, 5, 4, 0.60), -2px -2px 4px rgba(255, 220, 190, 0.045);
+
+  /* ── Modals, controls, tray menu & overlay ── */
+  --mm-scrim: rgba(10, 7, 5, 0.64);
+  --mm-modal-shadow: 0 20px 44px rgba(8, 5, 4, 0.62);
+  --mm-settings-shadow: 0 24px 60px rgba(8, 5, 4, 0.72), 0 6px 16px rgba(8, 5, 4, 0.48);
+  --mm-slider-shadow: 0 1px 3px rgba(8, 5, 4, 0.62);
+  --mm-menu-bg: #28221E;
+  --mm-menu-border: rgba(255, 224, 196, 0.14);
+  --mm-menu-shadow: 0 2px 6px rgba(8, 5, 4, 0.55);
+  --mm-gold: #F2D68A;
+  --mm-rose: #8E4E50;
+  --mm-orb-1: #FFD5B3;
+  --mm-orb-2: #F8AC76;
+  --mm-orb-3: #F0833A;
 }

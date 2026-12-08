@@ -30,31 +30,20 @@
         height: 100%;
         box-sizing: border-box;
       }
+      /* Crisp panel: a defined 1px edge plus a tight, close drop shadow. No wide
+         blur, so the outline reads as a clean line rather than a feathered glow. */
       .menu-box {
         border-radius: 12px;
         padding: 6px;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
+        background: var(--mm-menu-bg);
+        border: 1px solid var(--mm-menu-border);
+        box-shadow: var(--mm-menu-shadow);
         transition: background 0.15s, border 0.15s, box-shadow 0.15s;
       }
-      
-      /* Light Theme styles — crisp panel: a defined 1px edge plus a tight,
-         close drop shadow. No wide blur, so the outline reads as a clean
-         line rather than a feathered glow. */
-      :root[data-theme="light"] .menu-box, :root:not([data-theme="dark"]) .menu-box {
-        background: #F4EEE4;
-        border: 1px solid rgba(150, 128, 104, 0.30);
-        box-shadow: 0 2px 6px rgba(90, 74, 58, 0.18);
-      }
 
-      /* Dark Theme styles */
-      :root[data-theme="dark"] .menu-box {
-        background: #2C2634;
-        border: 1px solid rgba(255, 255, 255, 0.13);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-      }
-      
       .menu-header {
         display: flex;
         align-items: center;
@@ -70,28 +59,17 @@
         align-items: center;
         justify-content: center;
         flex: none;
+        background: var(--mm-tint);
+        color: var(--mm-accent-ink);
         transition: background 0.15s, color 0.15s;
       }
-      :root[data-theme="light"] .menu-header .icon-box, :root:not([data-theme="dark"]) .menu-header .icon-box {
-        background: #EBE3F5;
-        color: #6E58A8;
-      }
-      :root[data-theme="dark"] .menu-header .icon-box {
-        background: #3A3340;
-        color: #CBB9F0;
-      }
-      
+
       .menu-header .title {
         font: 500 13px Newsreader;
         flex: 1;
+        color: var(--mm-ink);
       }
-      :root[data-theme="light"] .menu-header .title, :root:not([data-theme="dark"]) .menu-header .title {
-        color: #332E3A;
-      }
-      :root[data-theme="dark"] .menu-header .title {
-        color: #EEE7F2;
-      }
-      
+
       .menu-header .status {
         display: flex;
         align-items: center;
@@ -101,96 +79,60 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
+        background: var(--mm-status-green);
       }
-      :root[data-theme="light"] .menu-header .status-dot, :root:not([data-theme="dark"]) .menu-header .status-dot {
-        background: #8FBF9F;
-      }
-      :root[data-theme="dark"] .menu-header .status-dot {
-        background: #6FA080;
-      }
-      
+
       .menu-header .status-text {
         font: 400 10px 'Hanken Grotesk';
+        color: var(--mm-muted-3);
       }
-      :root[data-theme="light"] .menu-header .status-text, :root:not([data-theme="dark"]) .menu-header .status-text {
-        color: #948C86;
-      }
-      :root[data-theme="dark"] .menu-header .status-text {
-        color: #8F859A;
-      }
-      
+
       .menu-divider {
         height: 1px;
         margin: 2px 4px 4px;
+        background: var(--mm-divider);
       }
-      :root[data-theme="light"] .menu-divider, :root:not([data-theme="dark"]) .menu-divider {
-        background: rgba(150, 128, 104, 0.12);
-      }
-      :root[data-theme="dark"] .menu-divider {
-        background: rgba(255, 255, 255, 0.06);
-      }
-      
+
       .menu-divider-thin {
         height: 1px;
         margin: 4px;
+        background: var(--mm-divider);
       }
-      :root[data-theme="light"] .menu-divider-thin, :root:not([data-theme="dark"]) .menu-divider-thin {
-        background: rgba(150, 128, 104, 0.12);
-      }
-      :root[data-theme="dark"] .menu-divider-thin {
-        background: rgba(255, 255, 255, 0.06);
-      }
-      
+
       .menu-item {
         display: flex;
         align-items: center;
         gap: 11px;
         padding: 8px 10px;
         border-radius: 8px;
+        color: var(--mm-row-text);
         cursor: pointer;
         transition: background 0.12s, color 0.12s;
         user-select: none;
       }
-      :root[data-theme="light"] .menu-item, :root:not([data-theme="dark"]) .menu-item {
-        color: #4A4550;
-      }
-      :root[data-theme="dark"] .menu-item {
-        color: #CDC5D2;
-      }
-      
-      /* checked (pause active) */
-      :root[data-theme="light"] .menu-item.checked, :root:not([data-theme="dark"]) .menu-item.checked {
-        color: #6E58A8; background: #ECE5F4;
-      }
-      :root[data-theme="dark"] .menu-item.checked {
-        color: #E6DAF7; background: rgba(201,184,238,0.14);
+
+      /* checked (pause / lecture active) */
+      .menu-item.checked {
+        color: var(--mm-accent-ink);
+        background: var(--mm-tint);
       }
 
       /* hover and active states */
-      :root[data-theme="light"] .menu-item:hover, :root:not([data-theme="dark"]) .menu-item:hover {
-        background: #ECE5F4;
-        color: #5A4894;
+      .menu-item:hover {
+        background: var(--mm-tint);
+        color: var(--mm-plum-ink);
       }
-      :root[data-theme="dark"] .menu-item:hover {
-        background: rgba(201, 184, 238, 0.14);
-        color: #E6DAF7;
-      }
-      
+
       .menu-item .label {
         font: 400 12.5px 'Hanken Grotesk';
         flex: 1;
       }
-      
+
       .menu-item .meta-text {
         font: 400 10px 'Hanken Grotesk';
+        color: color-mix(in srgb, var(--mm-muted-2) 78%, transparent);
       }
-      :root[data-theme="light"] .menu-item .meta-text, :root:not([data-theme="dark"]) .menu-item .meta-text {
-        color: #C4BAAB;
-      }
-      :root[data-theme="dark"] .menu-item .meta-text {
-        color: #5C5568;
-      }
-      
+
       /* `display: flex` above beats the UA sheet's [hidden]. */
       .menu-item[hidden] {
         display: none;
@@ -198,12 +140,7 @@
       .menu-item.disabled {
         cursor: default;
         pointer-events: none;
-      }
-      :root[data-theme="light"] .menu-item.disabled, :root:not([data-theme="dark"]) .menu-item.disabled {
-        color: #B7AD9E;
-      }
-      :root[data-theme="dark"] .menu-item.disabled {
-        color: #6E6478;
+        color: color-mix(in srgb, var(--mm-muted-2) 86%, transparent);
       }
       
       .menu-item svg {
@@ -283,6 +220,7 @@
       </div>
     </div>
     
+    <script src="./themes.js"></script>
     <script src="./menu.js"></script>
   </body>
 </html>

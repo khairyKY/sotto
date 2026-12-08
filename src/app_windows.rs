@@ -45,8 +45,11 @@ pub fn close_hides(lazy: bool) -> bool {
 /// Runs before the page's own scripts. A window shown as it loads must be
 /// themed before `get_settings` answers, and the `navigate` event fired at a
 /// window that is still loading reaches nobody.
-fn opened_script(theme: &str, page: Option<&str>) -> String {
-    format!("window.__SOTTO_OPENED = {};", serde_json::json!({ "theme": theme, "page": page }))
+fn opened_script(theme: &str, family: &str, page: Option<&str>) -> String {
+    format!(
+        "window.__SOTTO_OPENED = {};",
+        serde_json::json!({ "theme": theme, "family": family, "page": page })
+    )
 }
 
 /// `lazy_windows`, set once in setup. An atomic, not the config lock: `lazy`
@@ -110,14 +113,19 @@ pub fn build(
     }
     // Copied out first: the main thread this is about to wait on may itself
     // be waiting for the config lock.
-    let (theme, zoom, lecture_mode) = {
+    let (theme, family, zoom, lecture_mode) = {
         let state = app.state::<crate::AppState>();
         let cfg = state.cfg.lock().unwrap();
-        (cfg.theme.clone(), cfg.zoom, cfg.lecture_mode)
+        (
+            cfg.theme.clone(),
+            crate::config::normalize_theme_family(&cfg.theme_family).to_string(),
+            cfg.zoom,
+            cfg.lecture_mode,
+        )
     };
     let conf = app.config().app.windows.iter().find(|w| w.label == label)?;
     let built = WebviewWindowBuilder::from_config(app, conf).and_then(|b| {
-        b.initialization_script(opened_script(&theme, page))
+        b.initialization_script(opened_script(&theme, &family, page))
             .on_page_load(move |w, payload| {
                 if matches!(payload.event(), PageLoadEvent::Finished) {
                     loaded(&w);
@@ -289,14 +297,21 @@ mod tests {
 
     #[test]
     fn the_opened_script_carries_the_theme_and_page_as_json() {
-        let opened = |theme, page| -> serde_json::Value {
-            let script = opened_script(theme, page);
+        let opened = |theme, family, page| -> serde_json::Value {
+            let script = opened_script(theme, family, page);
             let json = script.strip_prefix("window.__SOTTO_OPENED = ").and_then(|s| s.strip_suffix(';')).unwrap();
             serde_json::from_str(json).unwrap()
         };
-        assert_eq!(opened("system", None), serde_json::json!({ "theme": "system", "page": null }));
+        assert_eq!(
+            opened("system", "marshmallow", None),
+            serde_json::json!({ "theme": "system", "family": "marshmallow", "page": null })
+        );
+        assert_eq!(
+            opened("dark", "norse", Some("settings")),
+            serde_json::json!({ "theme": "dark", "family": "norse", "page": "settings" })
+        );
         // Whatever the page is called, it stays inside its string.
-        assert_eq!(opened("dark", Some("a\";alert(1)//"))["page"], "a\";alert(1)//");
+        assert_eq!(opened("dark", "forge", Some("a\";alert(1)//"))["page"], "a\";alert(1)//");
     }
 
     /// `build` finds its windows by these labels, and quietly builds nothing
