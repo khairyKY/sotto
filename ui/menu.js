@@ -3,17 +3,10 @@ const T = hasTauri ? window.__TAURI__ : null;
 const invoke = hasTauri ? T.core.invoke : () => null;
 const currentWin = hasTauri && T.window ? T.window.getCurrentWindow() : null;
 
-// Sync Theme
-function applyTheme(theme) {
-  if (theme === "system") {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
-  } else {
-    document.documentElement.dataset.theme = theme;
-  }
-}
 // A menu built on demand (#13) is shown as it loads: themed before it paints.
-if (window.__SOTTO_OPENED) applyTheme(window.__SOTTO_OPENED.theme);
+if (window.__SOTTO_OPENED) {
+  sottoApplyTheme(window.__SOTTO_OPENED.theme, window.__SOTTO_OPENED.family);
+}
 
 // A lecture being captured (#23) outranks "Paused" in the header: the
 // microphone is open either way.
@@ -35,7 +28,7 @@ async function refreshState() {
   try {
     const s = await invoke("get_settings");
     if (!s) return;
-    if (s.theme) applyTheme(s.theme);
+    if (s.theme || s.themeFamily) sottoApplyTheme(s.theme, s.themeFamily);
     // Enable Retry only when the worker actually has a stashed take —
     // history alone doesn't mean there's anything to retry.
     const retry = document.getElementById("retry-item");
@@ -53,7 +46,7 @@ async function refreshState() {
 }
 
 if (hasTauri) {
-  T.event.listen("theme-changed", (e) => applyTheme(e.payload));
+  T.event.listen("theme-changed", (e) => sottoApplyTheme(e.payload));
   // Refresh on every show; hide when clicking away.
   currentWin.onFocusChanged((event) => {
     if (event.payload) refreshState();

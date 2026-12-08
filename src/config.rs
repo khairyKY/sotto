@@ -521,6 +521,9 @@ pub struct Config {
     /// UI theme: "light", "dark", or "system" (follow OS preference).
     #[serde(default = "default_theme")]
     pub theme: String,
+    /// UI theme family: one of `THEME_FAMILIES` ("marshmallow" by default).
+    #[serde(default = "default_theme_family")]
+    pub theme_family: String,
     /// Input device name to record from, or `None` for the OS default.
     #[serde(default)]
     pub microphone: Option<String>,
@@ -552,6 +555,22 @@ fn default_zoom() -> f64 {
 
 fn default_theme() -> String {
     "system".to_string()
+}
+
+/// Supported UI theme families. `"marshmallow"` is the default look.
+pub const THEME_FAMILIES: [&str; 4] = ["marshmallow", "norse", "bestiary", "forge"];
+
+fn default_theme_family() -> String {
+    "marshmallow".to_string()
+}
+
+/// Returns `family` if it is a known theme family, otherwise `"marshmallow"`.
+pub fn normalize_theme_family(family: &str) -> &str {
+    if THEME_FAMILIES.contains(&family) {
+        family
+    } else {
+        "marshmallow"
+    }
 }
 
 fn default_code_editors() -> Vec<String> {
@@ -611,6 +630,7 @@ impl Default for Config {
             retention: RetentionConfig::default(),
             persist_history: false,
             theme: default_theme(),
+            theme_family: default_theme_family(),
             microphone: None,
             sound_enabled: true,
             overlay: OverlayConfig::default(),
@@ -862,6 +882,7 @@ impl Config {
         if path.exists() {
             let raw = std::fs::read_to_string(&path)?;
             let mut cfg: Config = toml::from_str(&raw)?;
+            cfg.theme_family = normalize_theme_family(&cfg.theme_family).to_string();
             if migrate_entry_kinds(&mut cfg.dictionary) {
                 tracing::info!(
                     entries = cfg.dictionary.len(),
@@ -1124,6 +1145,18 @@ max_mb = 250
         assert_eq!((old.asr.whisper_beam, Config::default().asr.whisper_beam), (0, 0));
         let beam: Config = toml::from_str(&format!("{base}[asr]\nwhisper_beam = 3\n")).unwrap();
         assert_eq!(beam.asr.whisper_beam, 3);
+    }
+
+    #[test]
+    fn theme_family_defaults_to_marshmallow_and_normalizes_unknown_values() {
+        let base = "hotkey = \"ControlRight\"\nactivation_mode = \"toggle\"\ninjection_mode = \"paste\"\n";
+        let old: Config = toml::from_str(base).unwrap();
+        assert_eq!(old.theme_family, "marshmallow");
+        assert_eq!(Config::default().theme_family, "marshmallow");
+        let known: Config = toml::from_str(&format!("{base}theme_family = \"norse\"\n")).unwrap();
+        assert_eq!(normalize_theme_family(&known.theme_family), "norse");
+        let unknown: Config = toml::from_str(&format!("{base}theme_family = \"unknown-theme\"\n")).unwrap();
+        assert_eq!(normalize_theme_family(&unknown.theme_family), "marshmallow");
     }
 }
 

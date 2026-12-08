@@ -1,21 +1,100 @@
-const CL = {
-  lilac: '#8E74D0', lilacGlow: 'rgba(142,116,208,0.40)',
-  lilacDark: '#C9B8EE', lilacDarkGlow: 'rgba(201,184,238,0.40)',
-  amber: '#D4A06A', amberGlow: 'rgba(212,160,106,0.35)',
-  amberDark: '#E8C48E', amberDarkGlow: 'rgba(232,196,142,0.35)',
-  gold: '#E8C78A', goldGlow: 'rgba(232,199,138,0.30)',
-  goldDark: '#F0D9A4', goldDarkGlow: 'rgba(240,217,164,0.30)',
-  blush: '#F0BFCF', blushTxt: '#A85874',
-  blushDark: '#5B3F4E', blushDarkTxt: '#F0C3D2',
-  rose: '#C88A94', roseDark: '#7A5060', // error countdown fill
-  muted: '#948C86', mutedDark: '#8F859A',
-  txt: '#544F5A', txtDark: '#CDC5D2',
-  cream: '#F0E9DF', creamShadow: 'rgba(196,183,165,0.40)',
-  creamLight: 'rgba(255,254,250,0.60)',
-  plum: '#2C2634', plumShadow: 'rgba(0,0,0,0.5)',
-  plumLight: 'rgba(255,255,255,0.035)',
-  base: '#E6DFD4', baseDark: '#241F2A',
-};
+function parseRgb(str) {
+  if (!str) return null;
+  const s = str.trim();
+  if (s.startsWith('#')) {
+    const h = s.slice(1);
+    if (h.length === 3) {
+      return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+    }
+    if (h.length >= 6) {
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+  }
+  const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+  return m ? [+m[1], +m[2], +m[3]] : null;
+}
+
+function withAlpha(color, alpha) {
+  const rgb = parseRgb(color);
+  return rgb ? `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})` : color;
+}
+
+function mixWhite(color, ratio) {
+  const rgb = parseRgb(color);
+  if (!rgb) return color;
+  const ch = (c) => Math.round(c + (255 - c) * ratio);
+  return `rgb(${ch(rgb[0])},${ch(rgb[1])},${ch(rgb[2])})`;
+}
+
+function parseShadowColors(shadowVal) {
+  const matches = shadowVal ? shadowVal.match(/rgba?\([^)]+\)/gi) : null;
+  return [
+    (matches && matches[0]) || 'rgba(0,0,0,0.4)',
+    (matches && matches[1]) || 'rgba(255,255,255,0.05)',
+  ];
+}
+
+function isDarkTheme() {
+  const resolved = document.documentElement.getAttribute('data-theme');
+  if (resolved) return window.sottoIsNightTheme ? window.sottoIsNightTheme(resolved) : resolved === 'dark';
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
+const CL = {};
+let clThemeKey = null;
+
+function refreshColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (name) => cs.getPropertyValue(name).trim();
+  const dark = isDarkTheme();
+  const [pillShadow, pillLight] = parseShadowColors(v('--mm-raised-sm'));
+  const accent = v('--mm-accent');
+  const accentInk = v('--mm-accent-ink');
+  const warn = v('--mm-warn');
+  const gold = v('--mm-gold');
+  const ink = v('--mm-ink');
+  const muted = v('--mm-muted-3');
+  const muted2 = v('--mm-muted-2');
+  const base = v('--mm-base');
+  const tint = v('--mm-tint');
+  Object.assign(CL, {
+    dark,
+    surface: v('--mm-surface'),
+    base,
+    tint,
+    border: v('--mm-border'),
+    pillShadow,
+    pillLight,
+    accent,
+    accentInk,
+    amber: warn,
+    amberGlow: withAlpha(warn, 0.35),
+    gold,
+    glint: mixWhite(gold, dark ? 0.45 : 0.35),
+    blush: v('--mm-blush'),
+    blushTxt: v('--mm-coral'),
+    rose: v('--mm-rose'),
+    muted,
+    countdownFill: dark ? muted : muted2,
+    txt: v('--mm-row-text'),
+    cancelBg: withAlpha(ink, dark ? 0.07 : 0.06),
+    retryBg: withAlpha(accentInk, dark ? 0.12 : 0.10),
+    discBg: dark ? tint : base,
+    orb1: v('--mm-orb-1'),
+    orb2: v('--mm-orb-2'),
+    orb3: v('--mm-orb-3'),
+    thumb: v('--mm-thumb'),
+  });
+  clThemeKey = `${document.documentElement.getAttribute('data-theme') || ''}|${dark}`;
+}
+
+if (window.__SOTTO_OPENED) {
+  sottoApplyTheme(window.__SOTTO_OPENED.theme, window.__SOTTO_OPENED.family);
+} else {
+  sottoApplyTheme('system', 'marshmallow');
+}
+window.addEventListener('sotto-theme-applied', refreshColors);
+refreshColors();
 
 const PW = 148, PH = 40, CR = PH / 2;
 
@@ -166,8 +245,10 @@ const invoke = (cmd) => { if (window.__TAURI__) window.__TAURI__.core.invoke(cmd
 
 if (window.__TAURI__) {
   window.__TAURI__.core.invoke('get_overlay_settings').then((s) => {
+    if (!s) return;
     alwaysVisible = !!s.alwaysVisible;
     if (s.position) overlayPosition = s.position;
+    if (s.theme || s.themeFamily) sottoApplyTheme(s.theme, s.themeFamily);
   });
 }
 
@@ -209,10 +290,10 @@ const STAR = new Path2D('M6 0 l1 4 4 1 -4 1 -1 4 -1 -4 -4 -1 4 -1z');
 /// `r` is the corner radius and `sc` scales the neumorphic shadow — both
 /// animate during the tucked↔expanded morph, so neither can stay the constant
 /// it used to be (the doc shrinks the shadow along with the pill).
-function pillBase(x, y, w, h, alpha, dark, r, sc) {
-  const bg = dark ? CL.plum : CL.cream;
-  const sh = dark ? CL.plumShadow : CL.creamShadow;
-  const lt = dark ? CL.plumLight : CL.creamLight;
+function pillBase(x, y, w, h, alpha, r, sc) {
+  const bg = CL.surface;
+  const sh = CL.pillShadow;
+  const lt = CL.pillLight;
   const blur = 10 * sc, off = 4 * sc;
   ctx.save();
   rr(x, y, w, h, r);
@@ -243,22 +324,23 @@ function pillBase(x, y, w, h, alpha, dark, r, sc) {
   ctx.fillStyle = hg;
   ctx.fillRect(x, y, w, h * 0.5);
   ctx.restore();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = dark ? `rgba(255,255,255,${0.06 * alpha})` : `rgba(150,128,104,${0.12 * alpha})`;
-  rr(x + 0.5, y + 0.5, w - 1, h - 1, Math.max(0, r - 0.5));
-  ctx.stroke();
-}
-
-function cancelBtn(xr, yc, r, alpha, dark) {
-  const bg = dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
-  const col = dark ? '#8F859A' : '#948C86';
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = bg;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = CL.border;
+  rr(x + 0.5, y + 0.5, w - 1, h - 1, Math.max(0, r - 0.5));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function cancelBtn(xr, yc, r, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = CL.cancelBg;
   ctx.beginPath();
   ctx.arc(xr, yc, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = col;
+  ctx.strokeStyle = CL.muted;
   ctx.lineWidth = 1.4;
   ctx.lineCap = 'round';
   const s = r * 0.45;
@@ -269,16 +351,14 @@ function cancelBtn(xr, yc, r, alpha, dark) {
   ctx.restore();
 }
 
-function retryBtn(xr, yc, r, alpha, dark) {
-  const bg = dark ? 'rgba(201,184,238,0.12)' : 'rgba(110,88,168,0.10)';
-  const col = dark ? '#C9B8EE' : '#6E58A8';
+function retryBtn(xr, yc, r, alpha) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = bg;
+  ctx.fillStyle = CL.retryBg;
   ctx.beginPath();
   ctx.arc(xr, yc, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = col;
+  ctx.fillStyle = CL.accentInk;
   ctx.font = `600 ${r}px "Hanken Grotesk", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -290,24 +370,24 @@ function retryBtn(xr, yc, r, alpha, dark) {
 // rect (not the bar's) and clips to it: the pill is a CR-radius round-rect, so
 // at the bottom 3px its body is ~25px narrower than its bounding box on each
 // side. Drawing the bar to the bounding box left it hanging outside the pill.
-function countdownBar(x, y, w, h, pct, dark, fill = dark ? '#8F859A' : '#B5ADA0') {
+function countdownBar(x, y, w, h, pct, fill = CL.countdownFill) {
   const bh = 3, by = y + h - bh;
   ctx.save();
   rr(x, y, w, h, CR);
   ctx.clip();
-  ctx.fillStyle = dark ? CL.baseDark : CL.base;
+  ctx.fillStyle = CL.base;
   ctx.fillRect(x, by, w, bh);
   ctx.fillStyle = fill;
   ctx.fillRect(x, by, w * pct, bh);
   ctx.restore();
 }
 
-/// The resting indicator: a lilac orb with three slow clouds drifting inside
-/// it, clipped to the orb so they read as depth rather than as separate dots.
-/// `d` is the diameter, tweened 12→14 on hover (and scaled up as it dissolves
-/// into the expanded pill), so every offset below is expressed relative to the
-/// doc's 12px baseline.
-function drawTuckedDot(cx, cy, d, alpha, dark, now) {
+/// The resting indicator: a theme-tinted orb with three slow clouds drifting
+/// inside it, clipped to the orb so they read as depth rather than as separate
+/// dots. `d` is the diameter, tweened 12→14 on hover (and scaled up as it
+/// dissolves into the expanded pill), so every offset below is expressed
+/// relative to the doc's 12px baseline.
+function drawTuckedDot(cx, cy, d, alpha, now) {
   if (d <= 0.5 || alpha <= 0.01) return;
   const rad = d / 2, k = d / 12;
   ctx.save();
@@ -316,14 +396,12 @@ function drawTuckedDot(cx, cy, d, alpha, dark, now) {
   ctx.arc(cx, cy, rad, 0, Math.PI * 2);
   ctx.clip();
 
-  // Base orb: radial-gradient(circle at 38% 32%, #D6C8F0, #B7A1E4 40%, #8E74D0 80%)
+  // Base orb: radial-gradient(circle at 38% 32%, orb1, orb2 40%, orb3 80%)
   const gx = cx - rad + d * 0.38, gy = cy - rad + d * 0.32;
   const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, d * 0.9);
-  if (dark) {
-    g.addColorStop(0, '#EDE4FB'); g.addColorStop(0.4, '#D6C8F0'); g.addColorStop(0.8, '#C9B8EE');
-  } else {
-    g.addColorStop(0, '#D6C8F0'); g.addColorStop(0.4, '#B7A1E4'); g.addColorStop(0.8, '#8E74D0');
-  }
+  g.addColorStop(0, CL.orb1);
+  g.addColorStop(0.4, CL.orb2);
+  g.addColorStop(0.8, CL.orb3);
   ctx.fillStyle = g;
   ctx.fillRect(cx - rad, cy - rad, d, d);
 
@@ -332,8 +410,8 @@ function drawTuckedDot(cx, cy, d, alpha, dark, now) {
   const bounce = (per, delay) => 4 * Math.cos(2 * Math.PI * cycle(now, per, delay));
   const cloud = (ox, oy, size, color, a) => {
     const cg = ctx.createRadialGradient(ox, oy, 0, ox, oy, size);
-    cg.addColorStop(0, color.replace('ALPHA', a));
-    cg.addColorStop(0.7, color.replace('ALPHA', '0'));
+    cg.addColorStop(0, withAlpha(color, a));
+    cg.addColorStop(0.7, withAlpha(color, 0));
     ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.arc(ox, oy, size, 0, Math.PI * 2);
@@ -341,11 +419,11 @@ function drawTuckedDot(cx, cy, d, alpha, dark, now) {
   };
   const left = cx - rad, top = cy - rad;
   let [bx, by, bs] = mmBlob(now, 3.8, -1.2);
-  cloud(left + (-2 + 4 + bx) * k, top + (-1 + 4 + by) * k, 4 * k * bs, 'rgba(214,200,240,ALPHA)', '0.90');
+  cloud(left + (-2 + 4 + bx) * k, top + (-1 + 4 + by) * k, 4 * k * bs, CL.orb1, 0.90);
   [bx, by, bs] = mmBlob(now, 4.6, -2.8);
-  cloud(left + (d / k - 1 - 3 + bx) * k, top + (1 + 3 + by) * k, 3 * k * bs, 'rgba(255,254,250,ALPHA)', '0.85');
+  cloud(left + (d / k - 1 - 3 + bx) * k, top + (1 + 3 + by) * k, 3 * k * bs, CL.thumb, 0.85);
   const yb = bounce(3.2, -0.8);
-  cloud(left + (2 + 3.5) * k, top + (d / k + 1 - 3.5 + yb) * k, 3.5 * k, 'rgba(183,161,228,ALPHA)', '0.80');
+  cloud(left + (2 + 3.5) * k, top + (d / k + 1 - 3.5 + yb) * k, 3.5 * k, CL.orb2, 0.80);
 
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -354,9 +432,8 @@ function drawTuckedDot(cx, cy, d, alpha, dark, now) {
 function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
   const name = state.name;
   const sincePhase = now - state.since;
-  const dark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-    (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches &&
-     document.documentElement.getAttribute('data-theme') !== 'light');
+  const themeKey = `${document.documentElement.getAttribute('data-theme') || ''}|${isDarkTheme()}`;
+  if (themeKey !== clThemeKey) refreshColors();
 
   // baseAlpha carries the tucked pill's resting translucency (0.62 per the
   // doc); the per-state fades below multiply into it rather than replace it.
@@ -397,19 +474,19 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
   // a click stops a take while listening, and cancels after.
   const liveButton = () => {
     if (bubble) { activeBtn = { x: liveX, y: yc, r: w / 2, action: name === 'listening' ? 'stop' : 'cancel' }; return; }
-    cancelBtn(xr, yc, btnR, alpha, dark);
+    cancelBtn(xr, yc, btnR, alpha);
     activeBtn = { x: xr, y: yc, r: btnR, action: 'cancel' };
   };
 
-  const accent = dark ? CL.lilacDark : CL.lilac;
-  const amber = dark ? CL.amberDark : CL.amber;
-  const gold = dark ? CL.goldDark : CL.gold;
-  const blush = dark ? CL.blushDark : CL.blush;
-  const blushTxt = dark ? CL.blushDarkTxt : CL.blushTxt;
-  const muted = dark ? CL.mutedDark : CL.muted;
-  const txt = dark ? CL.txtDark : CL.txt;
+  const accent = CL.accent;
+  const amber = CL.amber;
+  const gold = CL.gold;
+  const blush = CL.blush;
+  const blushTxt = CL.blushTxt;
+  const muted = CL.muted;
+  const txt = CL.txt;
 
-  pillBase(x, y, w, h, alpha, dark, radius, shadowScale);
+  pillBase(x, y, w, h, alpha, radius, shadowScale);
   ctx.globalAlpha = alpha;
   // Recomputed below for whichever branch runs; 'done' has no button.
   activeBtn = null;
@@ -421,7 +498,7 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     // (see the canvas click handler) that starts a dictation — nothing to
     // cancel yet — so it sits centred rather than offset for a button that
     // isn't drawn.
-    drawTuckedDot(x + w / 2, yc, tweenValue(tw.dot, now), alpha * tweenValue(tw.dotOp, now), dark, now);
+    drawTuckedDot(x + w / 2, yc, tweenValue(tw.dot, now), alpha * tweenValue(tw.dotOp, now), now);
   } else if (name === 'listening') {
     const cx = liveX;
     const nBars = 5;
@@ -468,7 +545,7 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
         : seg(0.55, 0, (p - 0.72) / 0.28);
       ctx.fillStyle = amber;
       ctx.globalAlpha = alpha * opacity;
-      ctx.shadowColor = dark ? CL.amberDarkGlow : CL.amberGlow;
+      ctx.shadowColor = CL.amberGlow;
       ctx.shadowBlur = 6;
       ctx.beginPath();
       ctx.arc(cx + xs[i], floor - sizes[i] / 2 + seg(9, -15, p), sizes[i] / 2 * seg(0.4, 1.05, p), 0, Math.PI * 2);
@@ -482,7 +559,7 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     // (mm-blob), a shimmer bar sweeping across it (mm-shimmer) and a 4-point
     // twinkle at its top right (mm-twinkle).
     const cx = liveX;
-    const glint = dark ? '#FAF0D6' : '#F5E2B0';
+    const glint = CL.glint;
     ctx.fillStyle = gold;
     ctx.globalAlpha = alpha * 0.85;
     for (const [ox, oy, r, delay] of [[-14, 1, 8, 0], [1, 0, 10, -0.5], [13.5, 1.5, 7.5, -1]]) {
@@ -497,9 +574,9 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     const sp = cycle(sincePhase, 2, 0);
     const sx = cx + seg(-28, 28, sp);
     const shimmer = ctx.createLinearGradient(sx, 0, sx + 22, 0);
-    shimmer.addColorStop(0, glint + '00');
+    shimmer.addColorStop(0, withAlpha(glint, 0));
     shimmer.addColorStop(0.5, glint);
-    shimmer.addColorStop(1, glint + '00');
+    shimmer.addColorStop(1, withAlpha(glint, 0));
     ctx.fillStyle = shimmer;
     ctx.globalAlpha = alpha * (sp < 0.5 ? seg(0, 1, sp * 2) : seg(1, 0, sp * 2 - 1));
     rr(sx, yc, 22, 3, 1.5);
@@ -556,13 +633,13 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     ctx.textAlign = 'left';
     ctx.fillStyle = txt;
     ctx.fillText("Didn't catch that", labelX, yc);
-    retryBtn(xr, yc, btnR, alpha, dark);
+    retryBtn(xr, yc, btnR, alpha);
     activeBtn = { x: xr, y: yc, r: btnR, action: 'retry' };
-    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000), dark, dark ? CL.roseDark : CL.rose);
+    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000), CL.rose);
   } else if (name === 'cancelled') {
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = dark ? '#3A3340' : '#E6DFD4';
+    ctx.fillStyle = CL.discBg;
     ctx.beginPath();
     ctx.arc(iconX, yc, 10, 0, Math.PI * 2);
     ctx.fill();
@@ -580,15 +657,15 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = txt;
     ctx.fillText('Cancelled', labelX, yc);
-    retryBtn(xr, yc, btnR, alpha, dark);
+    retryBtn(xr, yc, btnR, alpha);
     activeBtn = { x: xr, y: yc, r: btnR, action: 'retry' };
-    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000), dark);
+    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000));
   } else if (name === 'nomodel') {
     // First-run: the speech model is still downloading. Same neutral toast
     // shape as Cancelled — the take is stashed, so ↻ works once it lands.
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = dark ? '#3A3340' : '#E6DFD4';
+    ctx.fillStyle = CL.discBg;
     ctx.beginPath();
     ctx.arc(iconX, yc, 10, 0, Math.PI * 2);
     ctx.fill();
@@ -607,9 +684,9 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = txt;
     ctx.fillText('Model downloading…', labelX, yc);
-    retryBtn(xr, yc, btnR, alpha, dark);
+    retryBtn(xr, yc, btnR, alpha);
     activeBtn = { x: xr, y: yc, r: btnR, action: 'retry' };
-    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000), dark);
+    countdownBar(x, y, w, h, Math.max(0, 1 - sincePhase / 6000));
   } else if (isNote(name)) {
     // Transforms (#18). 'kept': the rewrite was refused or failed and the
     // selection stays as it was (restrained blush, like 'error'). 'noselection':
@@ -625,7 +702,7 @@ function drawState(x, y, w, h, now, radius, shadowScale, baseAlpha) {
     // (neutral).
     const kept = name === 'kept' || name === 'notundone';
     const tick = name === 'copied' || name === 'fixcopied';
-    ctx.fillStyle = kept ? blush : (dark ? '#3A3340' : '#E6DFD4');
+    ctx.fillStyle = kept ? blush : CL.discBg;
     ctx.beginPath();
     ctx.arc(iconX, yc, 10, 0, Math.PI * 2);
     ctx.fill();
@@ -845,12 +922,7 @@ if (tauri && tauri.event) {
   // once; pillOrigin reads this every frame, so the pill follows on the next one.
   tauri.event.listen('overlay-position', (e) => { if (e.payload) overlayPosition = e.payload; });
   tauri.event.listen('theme-changed', (e) => {
-    const theme = e.payload;
-    if (theme === "system") {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.dataset.theme = theme;
-    }
+    sottoApplyTheme(e.payload);
   });
 } else {
   const seq = [['listening', 3200], ['transcribing', 2600], ['polishing', 3200], ['done', 1400], ['error', 3400], ['idle', 700]];
