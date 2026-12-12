@@ -82,7 +82,12 @@ fn record_in(
 ) -> anyhow::Result<()> {
     std::fs::create_dir_all(dir)?;
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let wav_name = format!("{t}.wav");
+    // Two takes can end in the same second (a cancelled one right after a
+    // delivered one): suffix the later one rather than overwrite the audio.
+    let wav_name = (0..)
+        .map(|i| if i == 0 { format!("{t}.wav") } else { format!("{t}-{i}.wav") })
+        .find(|n| !dir.join(n).exists())
+        .unwrap();
     write_wav_mulaw(&dir.join(&wav_name), samples)?;
     let entry = RecordingEntry {
         t,
@@ -277,6 +282,19 @@ mod tests {
         record_in(&dir, &[0.0; 160], "raw", "raw", "app", "engine", "rules", 10, "dropped-words").unwrap();
         let e = &load_index_in(&dir)[0];
         assert_eq!((e.tier.as_str(), e.fallback.as_str()), ("rules", "dropped-words"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn takes_in_the_same_second_keep_their_own_audio() {
+        let dir = std::env::temp_dir().join(format!("sotto-same-second-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        record_in(&dir, &[0.5; 1600], "first", "first", "app", "e", "ai", 100, "").unwrap();
+        record_in(&dir, &[0.0; 160], "", "", "app", "e", "undelivered", 10, "Cancelled").unwrap();
+        let idx = load_index_in(&dir);
+        assert_eq!(idx.len(), 2);
+        assert_ne!(idx[0].wav, idx[1].wav, "second take must not reuse the first one's file");
+        assert!(idx.iter().all(|e| dir.join(&e.wav).exists()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -752,7 +752,16 @@ pub fn asr_model() -> String {
 
 /// Directory the Parakeet v3 int8 model files live in.
 pub fn model_dir() -> PathBuf {
-    find_asset(PathBuf::from("models").join("parakeet-tdt-0.6b-v3-int8"))
+    onnx_model_dir("parakeet-v3")
+}
+
+/// Directory of an ONNX engine in Parakeet's file layout (encoder/decoder_joint
+/// int8 + preprocessor + vocab). EgypTalk (NAMAA-Space EgypTalk-ASR-v2,
+/// CC-BY-4.0) is a NeMo RNN-T exported into the same layout, so transcribe-rs's
+/// ParakeetModel loads it unchanged.
+pub fn onnx_model_dir(model: &str) -> PathBuf {
+    let name = if model == "egyptalk" { "egyptalk-v2-int8" } else { "parakeet-tdt-0.6b-v3-int8" };
+    find_asset(PathBuf::from("models").join(name))
 }
 
 /// The GGML filename for a whisper-family engine, or `None` for Parakeet.
@@ -830,7 +839,7 @@ pub fn asr_model_present(model: &str) -> bool {
     if whisper_model_file(model).is_some() {
         whisper_model_path(model).exists()
     } else {
-        model_dir().join("encoder-model.int8.onnx").exists()
+        onnx_model_dir(model).join("encoder-model.int8.onnx").exists()
     }
 }
 

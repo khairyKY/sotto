@@ -72,6 +72,16 @@ fn asr_asset(model: &str) -> Asset {
             // Non-capturing closure → coerces to the `fn() -> PathBuf` field.
             kind: Kind::File { dest: || config::whisper_model_path("egyptian-small") },
         }
+    } else if model == "egyptalk" {
+        Asset {
+            name: "EgypTalk (Egyptian Arabic speech-to-text)",
+            file: "egyptalk-v2-int8.zip",
+            tag: "assets-v3",
+            kind: Kind::Zip {
+                dir: || config::onnx_model_dir("egyptalk"),
+                marker: || config::onnx_model_dir("egyptalk").join("encoder-model.int8.onnx"),
+            },
+        }
     } else if model == "whisper-turbo" {
         Asset {
             name: "Whisper large-v3-turbo (speech-to-text)",
@@ -453,6 +463,14 @@ mod tests {
                 assert_eq!(marker(), config::model_dir().join("encoder-model.int8.onnx"))
             }
             _ => panic!("parakeet should be a Zip asset"),
+        }
+        match &asr_asset("egyptalk").kind {
+            Kind::Zip { marker, .. } => {
+                let m = marker();
+                assert_eq!(m, config::onnx_model_dir("egyptalk").join("encoder-model.int8.onnx"));
+                assert_ne!(m, config::model_dir().join("encoder-model.int8.onnx"), "own folder, not Parakeet's");
+            }
+            _ => panic!("egyptalk should be a Zip asset"),
         }
         match &asr_asset("whisper-turbo").kind {
             Kind::File { dest } => assert_eq!(dest(), config::whisper_model_path("whisper-turbo")),
