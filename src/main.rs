@@ -481,6 +481,8 @@ fn get_settings(state: tauri::State<'_, AppState>) -> SettingsPayload {
     let parakeet_size = dir_size_mb(config::model_dir()).map(|mb| format!("{mb} MB")).unwrap_or_else(|| "639 MB".into());
     let whisper_installed = config::whisper_model_path("whisper-turbo").exists();
     let whisper_size = dir_size_mb(config::whisper_model_path("whisper-turbo")).map(|mb| format!("{mb} MB")).unwrap_or_else(|| "547 MB".into());
+    let egyptalk_installed = config::asr_model_present("egyptalk");
+    let egyptalk_size = dir_size_mb(config::onnx_model_dir("egyptalk")).map(|mb| format!("{mb} MB")).unwrap_or_else(|| "131 MB".into());
     let egyptian_installed = config::whisper_model_path("egyptian-small").exists();
     let egyptian_size = dir_size_mb(config::whisper_model_path("egyptian-small")).map(|mb| format!("{mb} MB")).unwrap_or_else(|| "465 MB".into());
     SettingsPayload {
@@ -551,6 +553,15 @@ fn get_settings(state: tauri::State<'_, AppState>) -> SettingsPayload {
                 state: if egyptian_installed { "installed" } else { "download" }.into(),
                 size: egyptian_size,
                 selected: cfg.asr.model == "egyptian-small",
+            },
+            ModelDto {
+                id: "egyptalk".into(),
+                name: "EgypTalk".into(),
+                variant: "· عامية مصرية".into(),
+                meta: "NAMAA-Space, Egyptian Arabic only".into(),
+                state: if egyptalk_installed { "installed" } else { "download" }.into(),
+                size: egyptalk_size,
+                selected: cfg.asr.model == "egyptalk",
             },
         ],
         theme: cfg.theme.clone(),
@@ -1035,7 +1046,7 @@ fn mark_overlay_idle(state: tauri::State<'_, AppState>) {
 /// waits until its files land, and the old one keeps transcribing meanwhile.
 #[tauri::command]
 fn set_asr_model(model: String, state: tauri::State<'_, AppState>) {
-    let valid = model == "parakeet-v3" || model == "whisper-turbo" || model == "egyptian-small";
+    let valid = ["parakeet-v3", "whisper-turbo", "egyptian-small", "egyptalk"].contains(&model.as_str());
     if !valid { return; }
     let present = config::asr_model_present(&model);
     {

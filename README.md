@@ -24,7 +24,7 @@ The design philosophy of Sotto is **calm, quiet, precise, and unobtrusive** — 
 ## ✨ Features
 
 - **Push-to-Talk & Toggle Modes:** Hold to speak and release to transcribe, or tap once to start and tap again to stop.
-- **Offline ASR (Speech-to-Text):** **Parakeet v3 int8** (ONNX, English-only, default), **Whisper large-v3-turbo** (multilingual, Vulkan GPU-accelerated), or **Egyptian Arabic** (experimental: a Whisper-small model tuned for Egyptian Arabic mixed with English. It always listens for Arabic, and it can invent text when you are silent, [#68](https://github.com/khairyKY/sotto/issues/68)). Pick your engine in Settings; it takes over on your next dictation, no restart. The speech model is unloaded after 5 idle minutes to free memory and reloads while you start speaking.
+- **Offline ASR (Speech-to-Text):** **Parakeet v3 int8** (ONNX, English-only, default), **Whisper large-v3-turbo** (multilingual, Vulkan GPU-accelerated), or **Egyptian Arabic** (experimental: a Whisper-small model tuned for Egyptian Arabic mixed with English. It always listens for Arabic, and it can invent text when you are silent, [#68](https://github.com/khairyKY/sotto/issues/68)), or **EgypTalk** (experimental: Egyptian Arabic only, no English; far more accurate on everyday Egyptian speech and silent on silence). Pick your engine in Settings; it takes over on your next dictation, no restart. The speech model is unloaded after 5 idle minutes to free memory and reloads while you start speaking.
 - **AI Polish Tier:** Uses a local **Qwen2.5 1.5B Instruct** model via a background `llama.cpp` sidecar to clean up speech, correct grammar, fix stutters, and add punctuation. If the model drops clauses or adds words you never said, Sotto keeps the rules-tier result instead. A take with Arabic in it skips the AI tier and gets the rules only, so nothing is translated; that also means the AI doesn't add punctuation to it.
 - **Rule-Based Polish Tier:** Fast, instant, zero-cost rules cleanup for short phrases, bypassing the LLM round-trip.
 - **Polish Word-Count Threshold:** Automatically routes shorter phrases through the rules tier and longer dictations through the AI tier.
@@ -250,6 +250,7 @@ Sotto's own code is covered by the license below. The models and runtime it down
 | [Parakeet TDT 0.6b v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (default speech-to-text, int8 ONNX export) | NVIDIA | CC-BY-4.0 |
 | [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) (GGML from [whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp)) | OpenAI | MIT |
 | [Code-switched Egyptian Arabic Whisper small](https://huggingface.co/IbrahimAmin/code-switched-egyptian-arabic-whisper-small) (converted to GGML) | Ibrahim Amin; a fine-tune of OpenAI's whisper-small | Apache-2.0 |
+| [EgypTalk-ASR-v2](https://huggingface.co/NAMAA-Space/EgypTalk-ASR-v2) (exported to ONNX, int8) | NAMAA-Space | CC-BY-4.0 |
 | [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) (AI polish, GGUF) | Alibaba Cloud | Apache-2.0 |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) (runs the polish model; ships with NVIDIA CUDA runtime libraries) | the llama.cpp authors | MIT; CUDA libraries under NVIDIA's license |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (runs the Whisper engines) | the whisper.cpp authors | MIT |

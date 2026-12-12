@@ -58,6 +58,7 @@ const mock = {
     { id: "parakeet-v3", name: "Parakeet v3", variant: "· English", meta: "NVIDIA", state: "installed", size: "639 MB", selected: true },
     { id: "whisper-turbo", name: "Whisper turbo", variant: "· 99 languages", meta: "OpenAI", state: "download", size: "547 MB", selected: false },
     { id: "egyptian-small", name: "Egyptian Arabic", variant: "· عامية + English", meta: "Whisper small, tuned for Egyptian speech", state: "download", size: "465 MB", selected: false },
+    { id: "egyptalk", name: "EgypTalk", variant: "· عامية مصرية", meta: "NAMAA-Space, Egyptian Arabic only", state: "download", size: "131 MB", selected: false },
   ],
   asrModel: "parakeet-v3",
   asrLanguage: "auto",
@@ -1787,7 +1788,7 @@ function renderModels(models) {
         </svg>
       </span>
       <div class="grow">
-          <div class="name">${escapeHtml(m.name)} <span class="sub">${escapeHtml(m.variant)}</span>${m.id === "egyptian-small" ? ' <span class="badge-beta experimental">EXPERIMENTAL</span>' : ""}</div>
+          <div class="name">${escapeHtml(m.name)} <span class="sub">${escapeHtml(m.variant)}</span>${m.id === "egyptian-small" || m.id === "egyptalk" ? ' <span class="badge-beta experimental">EXPERIMENTAL</span>' : ""}</div>
           <div class="meta">${metaOverride || (m.state === "installed" ? m.meta : `${m.meta} &middot; ${m.size}`)}</div>
       </div>
       ${rightStatus}
@@ -1828,8 +1829,8 @@ function updateLanguageDisabled(modelId) {
   const select = $("asr-language-select");
   const sub = $("asr-language-sub");
   if (!wrapper || !select) return;
-  const fixed = { "parakeet-v3": "Parakeet only hears English.", "egyptian-small": "Egyptian Arabic always listens for Arabic." }[modelId];
-  select.value = modelId === "egyptian-small" ? "ar" : asrLanguage;
+  const fixed = { "parakeet-v3": "Parakeet only hears English.", "egyptian-small": "Egyptian Arabic always listens for Arabic.", "egyptalk": "EgypTalk only hears Egyptian Arabic." }[modelId];
+  select.value = modelId === "egyptian-small" || modelId === "egyptalk" ? "ar" : asrLanguage;
   select.disabled = !!fixed;
   wrapper.classList.toggle("disabled", !!fixed);
   if (sub) sub.textContent = fixed || "The language you speak, or Auto-detect";

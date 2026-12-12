@@ -369,16 +369,18 @@ impl Asr {
                     beam: self.whisper_beam,
                 })
             } else {
-                let dir = config::model_dir();
+                // Parakeet, or EgypTalk in Parakeet's file layout.
+                let dir = config::onnx_model_dir(&self.engine);
                 let encoder = dir.join("encoder-model.int8.onnx");
                 anyhow::ensure!(
                     encoder.exists(),
-                    "Parakeet model not found at {} — download it first",
+                    "{} model not found at {} — download it first",
+                    self.engine,
                     dir.display()
                 );
                 Box::new(
                     ParakeetModel::load(&dir, &Quantization::Int8)
-                        .context("loading Parakeet model")?,
+                        .with_context(|| format!("loading {} model", self.engine))?,
                 )
             };
             tracing::info!(
