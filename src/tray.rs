@@ -1,27 +1,39 @@
-//! Wave-mark tray icon rasterization for the Tauri tray. The Marshmallow
-//! palette tile + triple-wave logo are drawn into an RGBA buffer and handed to
-//! Tauri as an `Image`.
+//! Wave-mark tray icon rasterization for the Tauri tray. The theme's tile +
+//! triple-wave logo are drawn into an RGBA buffer and handed to Tauri as an
+//! `Image`.
 
 use tauri::image::Image;
 
-const TILE_LIGHT: (f32, f32, f32) = (240.0, 233.0, 223.0); // #F0E9DF cream
-const TILE_ACTIVE: (f32, f32, f32) = (235.0, 227.0, 245.0); // #EBE3F5 tint
-const TILE_DARK: (f32, f32, f32) = (44.0, 38.0, 52.0); // #2C2634 plum
-const IDLE_MARK: (u8, u8, u8) = (181, 173, 160); // #B5ADA0 muted
-const ACTIVE_MARK: (u8, u8, u8) = (110, 88, 168); // #6E58A8 accent ink
-const IDLE_MARK_DARK: (u8, u8, u8) = (143, 133, 154); // #8F859A
-const ACTIVE_MARK_DARK: (u8, u8, u8) = (201, 184, 238); // #C9B8EE
+type Rgb = (u8, u8, u8);
+
+/// Tray colours per theme family, light then dark: (tile, tile while
+/// listening, idle mark, listening mark). Taken from `ui/theme.css`
+/// (--mm-surface, --mm-tint, --mm-muted-3, --mm-accent-ink / --mm-accent);
+/// Marshmallow keeps its original, softer tile.
+const PALETTES: [(&str, [Rgb; 4], [Rgb; 4]); 4] = [
+    ("marshmallow",
+        [(0xF0, 0xE9, 0xDF), (0xEB, 0xE3, 0xF5), (0xB5, 0xAD, 0xA0), (0x6E, 0x58, 0xA8)],
+        [(0x2C, 0x26, 0x34), (0x2C, 0x26, 0x34), (0x8F, 0x85, 0x9A), (0xC9, 0xB8, 0xEE)]),
+    ("norse",
+        [(0xE7, 0xED, 0xEB), (0xD8, 0xE7, 0xE1), (0x63, 0x6E, 0x68), (0x23, 0x59, 0x4B)],
+        [(0x19, 0x22, 0x33), (0x22, 0x30, 0x47), (0x87, 0x98, 0xB0), (0x5C, 0xC8, 0xFF)]),
+    ("bestiary",
+        [(0xF3, 0xEA, 0xD9), (0xEF, 0xE0, 0xD8), (0x70, 0x5E, 0x4A), (0x73, 0x20, 0x1F)],
+        [(0x28, 0x1F, 0x17), (0x35, 0x2A, 0x1E), (0x99, 0x89, 0x73), (0xE5, 0xB8, 0x5C)]),
+    ("forge",
+        [(0xEC, 0xE8, 0xE3), (0xEF, 0xE1, 0xD6), (0x6B, 0x64, 0x5C), (0x9E, 0x3E, 0x10)],
+        [(0x28, 0x22, 0x1E), (0x37, 0x2B, 0x24), (0x9A, 0x8A, 0x7E), (0xF0, 0x83, 0x3A)]),
+];
 
 const SIZE: u32 = 32;
 
-/// The tray tile: lilac while listening, muted otherwise; plum when `dark`.
-pub fn icon(active: bool, dark: bool) -> Image<'static> {
-    let (mark, tile) = match (active, dark) {
-        (false, false) => (IDLE_MARK, TILE_LIGHT),
-        (true, false) => (ACTIVE_MARK, TILE_ACTIVE),
-        (false, true) => (IDLE_MARK_DARK, TILE_DARK),
-        (true, true) => (ACTIVE_MARK_DARK, TILE_DARK),
-    };
+/// The tray tile in the theme `family`'s colours: accent while listening,
+/// muted otherwise; the night palette when `dark`. Unknown family → Marshmallow.
+pub fn icon(active: bool, dark: bool, family: &str) -> Image<'static> {
+    let (_, light, night) = PALETTES.iter().find(|p| p.0 == family).unwrap_or(&PALETTES[0]);
+    let p = if dark { night } else { light };
+    let (tile, mark) = if active { (p[1], p[3]) } else { (p[0], p[2]) };
+    let tile = (tile.0 as f32, tile.1 as f32, tile.2 as f32);
     Image::new_owned(render_tile(SIZE, mark, tile), SIZE, SIZE)
 }
 
@@ -156,7 +168,7 @@ mod tests {
 
     #[test]
     fn tile_has_transparent_corner_opaque_body_and_visible_mark() {
-        let px = render_tile(32, ACTIVE_MARK, TILE_LIGHT);
+        let px = render_tile(32, (0x6E, 0x58, 0xA8), (240.0, 233.0, 223.0));
         let at = |x: u32, y: u32| {
             let i = ((y * 32 + x) * 4) as usize;
             (px[i], px[i + 1], px[i + 2], px[i + 3])
@@ -164,6 +176,19 @@ mod tests {
         assert_eq!(at(0, 0).3, 0, "corner should be transparent");
         assert_eq!(at(16, 16).3, 255, "tile body should be opaque");
         assert!(px.chunks(4).any(|p| p[3] == 255 && (p[0] > 180 || p[2] > 180)), "wave mark should be visible");
+    }
+
+    #[test]
+    fn every_family_has_a_tray_palette_and_they_differ() {
+        for f in crate::config::THEME_FAMILIES {
+            assert!(PALETTES.iter().any(|p| p.0 == f), "no tray palette for {f}");
+        }
+        let center = |f: &str| {
+            let img = icon(false, false, f);
+            img.rgba()[(16 * 32 + 2) * 4..][..3].to_vec()
+        };
+        assert_ne!(center("marshmallow"), center("forge"));
+        assert_eq!(center("nope"), center("marshmallow"));
     }
 
     #[test]

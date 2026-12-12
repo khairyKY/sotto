@@ -888,19 +888,23 @@ fn set_start_hidden(enabled: bool, state: tauri::State<'_, AppState>) {
     let _ = cfg.save();
 }
 #[tauri::command]
-fn set_theme(theme: String, state: tauri::State<'_, AppState>) {
+fn set_theme(theme: String, app: tauri::AppHandle, state: tauri::State<'_, AppState>) {
     let valid = theme == "light" || theme == "dark" || theme == "system";
     if !valid { return; }
     let mut cfg = state.cfg.lock().unwrap();
     cfg.theme = theme;
     let _ = cfg.save();
+    drop(cfg);
+    set_tray_icon(&app);
 }
 #[tauri::command]
-fn set_theme_family(family: String, state: tauri::State<'_, AppState>) {
+fn set_theme_family(family: String, app: tauri::AppHandle, state: tauri::State<'_, AppState>) {
     if !config::THEME_FAMILIES.contains(&family.as_str()) { return; }
     let mut cfg = state.cfg.lock().unwrap();
     cfg.theme_family = family;
     let _ = cfg.save();
+    drop(cfg);
+    set_tray_icon(&app);
 }
 
 /// Change the pill's screen anchor (N1). Persists + repositions immediately —
@@ -1385,9 +1389,13 @@ fn main() -> anyhow::Result<()> {
 fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     use tauri::tray::TrayIconBuilder;
 
-    let dark = tray::dark_for(&app.state::<AppState>().cfg.lock().unwrap().theme);
+    let state = app.state::<AppState>();
+    let (dark, family) = {
+        let cfg = state.cfg.lock().unwrap();
+        (tray::dark_for(&cfg.theme), cfg.theme_family.clone())
+    };
     TrayIconBuilder::with_id("main")
-        .icon(tray::icon(false, dark))
+        .icon(tray::icon(false, dark, &family))
         .tooltip("Sotto")
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
@@ -3197,7 +3205,7 @@ fn retype(old: &str, fixed: &str, hwnd: isize, suppressed: &Arc<AtomicBool>, inj
 fn emit_state(app: &tauri::AppHandle, s: &str) {
     let _ = app.emit("overlay-state", s);
     *app.state::<AppState>().controls.overlay_state.lock().unwrap() = s.to_string();
-    set_tray_icon(app, s == "listening");
+    set_tray_icon(app);
     let always_visible = app.state::<AppState>().controls.overlay_always_visible.load(Ordering::Relaxed);
     if s != "idle" || always_visible {
         show_overlay(app);
@@ -3207,11 +3215,16 @@ fn emit_state(app: &tauri::AppHandle, s: &str) {
 /// The tray tile is lilac while the microphone is open: a take being
 /// recorded, or a lecture for as long as it runs (#23), whatever the pill
 /// shows meanwhile.
-fn set_tray_icon(app: &tauri::AppHandle, listening: bool) {
+fn set_tray_icon(app: &tauri::AppHandle) {
     let state = app.state::<AppState>();
+    let listening = *state.controls.overlay_state.lock().unwrap() == "listening";
+    let (dark, family) = {
+        let cfg = state.cfg.lock().unwrap();
+        (tray::dark_for(&cfg.theme), cfg.theme_family.clone())
+    };
     if let Some(tray) = app.tray_by_id("main") {
-        let dark = tray::dark_for(&state.cfg.lock().unwrap().theme);
-        let _ = tray.set_icon(Some(tray::icon(listening || state.controls.lecture.load(Ordering::Relaxed), dark)));
+        let active = listening || state.controls.lecture.load(Ordering::Relaxed);
+        let _ = tray.set_icon(Some(tray::icon(active, dark, &family)));
     }
 }
 
@@ -3219,7 +3232,7 @@ fn set_tray_icon(app: &tauri::AppHandle, listening: bool) {
 /// the windows that show it (Home's card, the tray menu).
 fn publish_lecture(app: &tauri::AppHandle, on: bool) {
     app.state::<AppState>().controls.lecture.store(on, Ordering::Relaxed);
-    set_tray_icon(app, false);
+    set_tray_icon(app);
     let _ = app.emit("lecture-changed", on);
 }
 
